@@ -5,11 +5,14 @@ let inventory = [];
 let filtered = [];
 let editingCookie = null;
 let containerNames = {};
+let monitoringRecords = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
   $('refresh').addEventListener('click', loadCookies);
   $('search').addEventListener('input', render);
   $('storeFilter').addEventListener('change', render);
+  $('sortBy').addEventListener('change', render);
+  for (const id of ['riskFilter', 'typeFilter', 'secureFilter', 'httpOnlyFilter', 'partitionFilter']) $(id).addEventListener('change', render);
   $('newCookie').addEventListener('click', () => openEditor(null));
   $('closeEditor').addEventListener('click', closeEditor);
   $('closeDetails').addEventListener('click', closeDetails);
@@ -34,6 +37,14 @@ async function loadCookies() {
     const response = await send({ type: 'GET_COOKIE_INVENTORY' });
     if (response.error) throw new Error(response.error);
     inventory = response.cookies || [];
+    try {
+      const monitored = await send({ type: 'GET_COOKIES' });
+      monitoringRecords = monitored.cookies || [];
+    } catch (monitorError) {
+      console.warn('Could not load CookieTrace monitoring records:', monitorError);
+      monitoringRecords = [];
+    }
+    enrichInventory();
     await loadContainerNames();
     populateStores();
     render();
@@ -64,6 +75,32 @@ function getStoreLabel(storeId) {
   return containerNames[storeId] || storeId;
 }
 
+function cookieIdentityMatches(record, cookie) {
+  return record.name === cookie.name && record.domain === cookie.domain && record.path === cookie.path &&
+    (record.storeId || '') === (cookie.storeId || '') &&
+    JSON.stringify(record.partitionKey || null) === JSON.stringify(cookie.partitionKey || null) &&
+    (record.firstPartyDomain ?? '') === (cookie.firstPartyDomain ?? '');
+}
+function enrichInventory() {
+  inventory = inventory.map(cookie => ({
+    ...cookie,
+    cookieTrace: monitoringRecords.find(record => cookieIdentityMatches(record, cookie)) || null
+  }));
+}
+function getObservationInfo(cookie) {
+  const record = cookie.cookieTrace;
+  if (!record) return { first: 'Not observed', lastChange: 'Not observed', changes: 'Not observed' };
+  const hydrated = record.action === 'hydrated';
+  return {
+    first: record.timestamp ? new Date(record.timestamp).toLocaleString() : 'Not observed',
+    lastChange: hydrated ? 'No change event recorded' : new Date(record.lastSeen || record.timestamp).toLocaleString(),
+    changes: hydrated ? '0 (present at startup)' : String(Math.max(1, Number(record.changeCount) || 1))
+  };
+}
+function getRiskLevel(cookie) {
+  return cookie.cookieTrace?.riskLevel || getCookieInsights(cookie).privacyThreat || 'unknown';
+}
+
 function populateStores() {
   const select = $('storeFilter');
   const current = select.value;
@@ -80,8 +117,40 @@ function populateStores() {
 function render() {
   const query = $('search').value.trim().toLowerCase();
   const store = $('storeFilter').value;
-  filtered = inventory.filter(c => (!store || c.storeId === store) &&
-    (!query || `${c.name} ${c.domain} ${c.path}`.toLowerCase().includes(query)));
+  const risk = $('riskFilter').value;
+  const type = $('typeFilter').value;
+  const secure = $('secureFilter').value;
+  const httpOnly = $('httpOnlyFilter').value;
+  const partition = $('partitionFilter').value;
+
+  filtered = inventory.filter(c => {
+    const searchable = `${c.name} ${c.domain} ${c.path} ${getStoreLabel(c.storeId)}`.toLowerCase();
+    return (!store || c.storeId === store) && (!query || searchable.includes(query)) &&
+      (!risk || getRiskLevel(c) === risk) &&
+      (!type || (type === 'session' ? !!c.session : !c.session)) &&
+      (!secure || (secure === 'yes' ? !!c.secure : !c.secure)) &&
+      (!httpOnly || (httpOnly === 'yes' ? !!c.httpOnly : !c.httpOnly)) &&
+      (!partition || (partition === 'yes' ? !!c.partitionKey : !c.partitionKey));
+  });
+
+  const sortBy = $('sortBy').value;
+  const firstSeen = c => c.cookieTrace?.timestamp || 0;
+  const lastChange = c => c.cookieTrace?.action === 'hydrated' ? 0 : (c.cookieTrace?.lastSeen || c.cookieTrace?.timestamp || 0);
+  const changeCount = c => c.cookieTrace?.action === 'hydrated' ? 0 : (Number(c.cookieTrace?.changeCount) || 0);
+  filtered.sort((a, b) => {
+    switch (sortBy) {
+      case 'first-oldest': return firstSeen(a) - firstSeen(b);
+      case 'first-newest': return firstSeen(b) - firstSeen(a);
+      case 'changed-newest': return lastChange(b) - lastChange(a);
+      case 'changes-most': return changeCount(b) - changeCount(a);
+      case 'expiry-soonest': return (a.expirationDate || Number.MAX_SAFE_INTEGER) - (b.expirationDate || Number.MAX_SAFE_INTEGER);
+      case 'expiry-latest': return (b.expirationDate || 0) - (a.expirationDate || 0);
+      case 'domain': return (a.domain || '').localeCompare(b.domain || '') || (a.name || '').localeCompare(b.name || '');
+      case 'container': return getStoreLabel(a.storeId).localeCompare(getStoreLabel(b.storeId)) || (a.name || '').localeCompare(b.name || '');
+      default: return (a.name || '').localeCompare(b.name || '');
+    }
+  });
+
   const list = $('cookieList');
   list.replaceChildren();
   const limit = 500;
@@ -98,9 +167,14 @@ function render() {
     domain.textContent = `${cookie.domain}${cookie.path || '/'}`;
     const meta = document.createElement('div');
     meta.className = 'cookie-meta';
-    const flags = [cookie.secure ? 'Secure' : 'Not Secure', cookie.httpOnly ? 'HttpOnly' : 'Script-accessible', `SameSite: ${cookie.sameSite || 'unspecified'}`, cookie.partitionKey ? 'Partitioned' : 'Unpartitioned', `Store: ${getStoreLabel(cookie.storeId)}`];
-    meta.textContent = flags.join(' · ');
-    info.append(name, domain, meta);
+    meta.textContent = [cookie.secure ? 'Secure' : 'Not Secure', cookie.httpOnly ? 'HttpOnly' : 'Script-accessible',
+      `SameSite: ${cookie.sameSite || 'unspecified'}`, cookie.partitionKey ? 'Partitioned' : 'Unpartitioned',
+      `Container: ${getStoreLabel(cookie.storeId)}`].join(' · ');
+    const observation = getObservationInfo(cookie);
+    const dates = document.createElement('div');
+    dates.className = 'cookie-observations';
+    dates.textContent = `First detected: ${observation.first} · Last change detected: ${observation.lastChange} · Changes observed: ${observation.changes} · Expires: ${cookie.expirationDate ? new Date(cookie.expirationDate * 1000).toLocaleString() : 'Session'}`;
+    info.append(name, domain, meta, dates);
     const actions = document.createElement('div');
     actions.className = 'cookie-actions';
     const edit = document.createElement('button');
@@ -120,9 +194,8 @@ function render() {
     list.append(row);
   }
   $('limitNotice').hidden = filtered.length <= limit;
-  $('limitNotice').textContent = `Showing the first ${limit} of ${filtered.length.toLocaleString()} matching cookies. Refine your search to see others.`;
+  $('limitNotice').textContent = `Showing the first ${limit} of ${filtered.length.toLocaleString()} matching cookies. Refine your filters to see others.`;
 }
-
 
 async function openDetails(cookie) {
   const content = $('detailsContent');
@@ -130,18 +203,7 @@ async function openDetails(cookie) {
   $('details').hidden = false;
   // Enrich the browser cookie-store record with CookieTrace's live monitoring
   // record when an exact identity match is available.
-  let enriched = { ...cookie };
-  try {
-    const live = await send({ type: 'GET_COOKIES' });
-    const match = (live.cookies || []).find(item => item.name === cookie.name &&
-      item.domain === cookie.domain && item.path === cookie.path &&
-      (item.storeId || '') === (enriched.storeId || '') &&
-      JSON.stringify(item.partitionKey || null) === JSON.stringify(enriched.partitionKey || null) &&
-      (item.firstPartyDomain ?? '') === (enriched.firstPartyDomain ?? ''));
-    if (match) enriched = { ...cookie, ...match };
-  } catch (error) {
-    console.warn('Could not enrich cookie details with monitoring context:', error);
-  }
+  const enriched = { ...cookie, ...(cookie.cookieTrace || {}) };
   const insights = getCookieInsights(enriched);
   const heading = document.createElement('div');
   heading.className = 'detail-summary';
