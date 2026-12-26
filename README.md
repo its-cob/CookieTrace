@@ -65,7 +65,7 @@ Install the signed, reviewed build directly from [addons.mozilla.org](https://ad
 ### Manual / Development build
 1. Clone this repository:
    ```sh
-   git clone https://github.com/TheJaydenProject/CookieTrace.git
+   git clone git clone https://github.com/its-cob/CookieTrace.git
    ```
 2. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on** and select `src/manifest.json`. CookieTrace will appear in your toolbar for the duration of the session.
