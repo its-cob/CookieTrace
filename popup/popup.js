@@ -20,6 +20,7 @@ const state = {
   filters: { search: '', risk: 'all' },
   currentTab: 'active',
   selectedCookie: null,
+  containerNames: {},
 };
 
 function createElementFromHTML(htmlString) {
@@ -57,6 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   
   await loadSettings();
+  await loadContainerNames();
   await loadData();
   setInterval(refreshActiveData, 3000);
 });
@@ -346,6 +348,7 @@ function createCookieItemElement(cookie) {
   riskIndicator.appendChild(gauge);
   riskIndicator.appendChild(riskLabel);
   metaLeft.appendChild(riskIndicator);
+  appendContainerBadge(metaLeft, getContainerLabel(cookie.storeId) || 'Container unknown');
 
   const badges = document.createElement('div');
   badges.className = 'cookie-badges';
@@ -473,6 +476,11 @@ function createHistoryItemElement(event) {
     mainDiv.appendChild(domainSpan);
   }
 
+  const containerLabel = event.action === 'bulk_deleted'
+    ? 'Multiple containers'
+    : (getContainerLabel(event.storeId) || 'Container unknown');
+  appendContainerBadge(mainDiv, containerLabel);
+
   const time = document.createElement('div');
   time.className = 'history-time';
   time.textContent = formatTime(event.timestamp);
@@ -500,11 +508,30 @@ function flattenBlockedDomains(blockedDomains) {
   return entries;
 }
 
+async function loadContainerNames() {
+  try {
+    const identities = await browser.contextualIdentities.query({});
+    state.containerNames = Object.fromEntries(
+      identities.map(identity => [identity.cookieStoreId, identity.name])
+    );
+  } catch (error) {
+    console.warn('Could not load Firefox container names:', error);
+    state.containerNames = {};
+  }
+}
+
 function getContainerLabel(storeId) {
-  if (storeId === null || storeId === undefined) return null;
+  if (storeId === null || storeId === undefined || storeId === '') return null;
   if (isIncognito(storeId)) return 'Private Browsing';
   if (storeId === '0' || storeId === 'firefox-default') return 'Default';
-  return `Container ${storeId}`;
+  return state.containerNames[storeId] || `Container ${storeId}`;
+}
+
+function appendContainerBadge(parent, label) {
+  const badge = document.createElement('span');
+  badge.className = 'container-badge';
+  badge.textContent = label;
+  parent.appendChild(badge);
 }
 
 async function fetchDomainStats(domain, storeId) {
@@ -763,6 +790,7 @@ function buildHeaderZone(cookie, insights) {
   titleRow.appendChild(categoryBadge);
 
   zone.appendChild(titleRow);
+  appendContainerBadge(titleRow, getContainerLabel(cookie.storeId) || 'Container unknown');
 
   const subheader = document.createElement('p');
   subheader.className = 'cd-subheader';
