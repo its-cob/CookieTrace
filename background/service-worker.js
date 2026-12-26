@@ -880,15 +880,30 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         sendResponse({ success: true, removedCount });
       }
-      else if (message.type === 'GET_COOKIE_INVENTORY') {
-        let cookies;
-        try {
-          cookies = await browser.cookies.getAll({ partitionKey: {} });
-        } catch (_) {
-          cookies = await browser.cookies.getAll({});
-        }
-        sendResponse({ cookies });
+else if (message.type === 'GET_COOKIE_INVENTORY') {
+  const stores = await browser.cookies.getAllCookieStores();
+  const cookieLists = await Promise.all(
+    stores.map(async store => {
+      try {
+        return await browser.cookies.getAll({
+          storeId: store.id,
+          partitionKey: {}
+        });
+      } catch (error) {
+        console.warn(
+          `Could not retrieve cookies from store ${store.id} with partitionKey:`,
+          error
+        );
+        return await browser.cookies.getAll({
+          storeId: store.id
+        });
       }
+    })
+  );
+
+  const cookies = cookieLists.flat();
+  sendResponse({ cookies });
+}
       else if (message.type === 'REMOVE_MANAGED_COOKIE') {
         const cookie = message.cookie;
         if (!cookie || !cookie.name || !cookie.domain) {
