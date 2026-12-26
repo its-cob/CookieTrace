@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CookieTrace",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Privacy-focused cookie monitoring, origin-context analysis and cookie management for Firefox. Local-only operation.",
   "author": "COB",
   "icons": {
@@ -26,7 +26,8 @@
     "notifications",
     "alarms",
     "webRequest",
-    "webNavigation"
+    "webNavigation",
+    "contextualIdentities"
   ],
   "host_permissions": [
     "<all_urls>"
