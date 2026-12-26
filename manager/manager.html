@@ -15,12 +15,24 @@
   </header>
   <main>
     <section class="toolbar">
-      <div class="toolbar-left">
-        <input id="search" type="search" placeholder="Search cookie name, domain or path">
-        <select id="storeFilter"><option value="">All containers / stores</option></select>
+      <div class="filter-grid">
+        <input id="search" type="search" placeholder="Search cookie name, domain, path or container">
+        <select id="storeFilter" aria-label="Filter by container"><option value="">All containers / stores</option></select>
+        <select id="sortBy" aria-label="Sort cookies">
+          <option value="name">Sort: Name (A–Z)</option><option value="domain">Sort: Domain (A–Z)</option><option value="container">Sort: Container</option>
+          <option value="first-newest">Sort: First detected (newest)</option><option value="first-oldest">Sort: First detected (oldest)</option>
+          <option value="changed-newest">Sort: Last change detected</option><option value="changes-most">Sort: Most observed changes</option>
+          <option value="expiry-soonest">Sort: Expiry (soonest)</option><option value="expiry-latest">Sort: Expiry (latest)</option>
+        </select>
+        <select id="riskFilter" aria-label="Filter by privacy risk"><option value="">All risk levels</option><option value="high">High risk</option><option value="medium">Medium risk</option><option value="low">Low risk</option></select>
+        <select id="typeFilter" aria-label="Filter by cookie type"><option value="">All cookie types</option><option value="session">Session</option><option value="persistent">Persistent</option></select>
+        <select id="secureFilter" aria-label="Filter by Secure flag"><option value="">Secure: any</option><option value="yes">Secure only</option><option value="no">Not Secure only</option></select>
+        <select id="httpOnlyFilter" aria-label="Filter by HttpOnly flag"><option value="">HttpOnly: any</option><option value="yes">HttpOnly only</option><option value="no">Script-accessible only</option></select>
+        <select id="partitionFilter" aria-label="Filter by partition status"><option value="">Partitioning: any</option><option value="yes">Partitioned only</option><option value="no">Unpartitioned only</option></select>
       </div>
       <button id="newCookie" class="primary">Add cookie</button>
     </section>
+    <p class="filter-help">Observation dates show when CookieTrace detected a cookie or a cookie-change event. Firefox does not expose original creation or last-accessed times through its cookies API. Cookies already present when CookieTrace starts are marked as detected at startup, not as newly created. “Last change detected” is not the last time a website used the cookie.</p>
     <p id="status" role="status" aria-live="polite">Loading cookies…</p>
     <section id="cookieList" class="cookie-list"></section>
     <p id="limitNotice" class="notice" hidden></p>
