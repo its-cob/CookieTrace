@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'">
+  <title>CookieTrace — Cookie Manager</title>
+  <link rel="stylesheet" href="manager.css">
+  <script type="module" src="manager.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><h1>CookieTrace</h1><p>Cookie inventory and editor</p></div>
+    <button id="refresh" class="secondary">Refresh inventory</button>
+  </header>
+  <main>
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <input id="search" type="search" placeholder="Search cookie name, domain or path">
+        <select id="storeFilter"><option value="">All containers / stores</option></select>
+      </div>
+      <button id="newCookie" class="primary">Add cookie</button>
+    </section>
+    <p id="status" role="status" aria-live="polite">Loading cookies…</p>
+    <section id="cookieList" class="cookie-list"></section>
+    <p id="limitNotice" class="notice" hidden></p>
+  </main>
+
+  <div id="details" class="overlay" hidden>
+    <section class="dialog details-dialog" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+      <header class="dialog-head"><h2 id="detailsTitle">Cookie details</h2><button id="closeDetails" class="close" aria-label="Close">×</button></header>
+      <div id="detailsContent" class="details-content"></div>
+      <footer class="dialog-actions"><button type="button" id="closeDetailsFooter" class="secondary">Close</button></footer>
+    </section>
+  </div>
+
+  <div id="editor" class="overlay" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <header class="dialog-head"><h2 id="editorTitle">Add cookie</h2><button id="closeEditor" class="close" aria-label="Close">×</button></header>
+      <form id="cookieForm">
+        <input type="hidden" id="originalIndex">
+        <label>Domain / host<input id="domain" required autocomplete="off" placeholder="example.com"></label>
+        <label>Path<input id="path" required value="/"></label>
+        <label>Cookie name<input id="name" required autocomplete="off"></label>
+        <label>Cookie value
+          <div class="value-row"><input id="value" type="password" autocomplete="off"><button type="button" id="revealValue" class="secondary">Show</button></div>
+        </label>
+        <div class="grid">
+          <label>SameSite<select id="sameSite"><option value="unspecified">Unspecified</option><option value="lax">Lax</option><option value="strict">Strict</option><option value="no_restriction">None</option></select></label>
+          <label>Expires (Unix timestamp)<input id="expirationDate" type="number" min="0" step="1" placeholder="Blank = session cookie"></label>
+        </div>
+        <div class="checks">
+          <label><input id="secure" type="checkbox"> Secure</label>
+          <label><input id="httpOnly" type="checkbox"> HttpOnly</label>
+        </div>
+        <div class="grid">
+          <label>Firefox store ID (optional)<input id="storeId" placeholder="Default store if blank"></label>
+          <label>First-party domain (optional)<input id="firstPartyDomain" placeholder="example.com"></label>
+        </div>
+        <label>Partition top-level site (optional)<input id="topLevelSite" placeholder="https://example.com"></label>
+        <p class="hint">Cookie values are not included in CookieTrace's activity history. They are only sent to Firefox when you save a cookie. The value field is masked by default.</p>
+        <p id="formError" class="error" role="alert"></p>
+        <footer class="dialog-actions"><button type="button" id="cancelEditor" class="secondary">Cancel</button><button type="submit" class="primary">Save cookie</button></footer>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
