@@ -696,6 +696,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
           name: record.name,
           domain: record.domain,
           etld: record.etld,
+          storeId: record.storeId,
           riskLevel: record.riskLevel,
           isThirdParty: record.isThirdParty,
           changeCount: 1,
