@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 let inventory = [];
 let filtered = [];
 let editingCookie = null;
+let containerNames = {};
 
 document.addEventListener('DOMContentLoaded', async () => {
   $('refresh').addEventListener('click', loadCookies);
@@ -33,6 +34,7 @@ async function loadCookies() {
     const response = await send({ type: 'GET_COOKIE_INVENTORY' });
     if (response.error) throw new Error(response.error);
     inventory = response.cookies || [];
+    await loadContainerNames();
     populateStores();
     render();
     $('status').textContent = `${inventory.length.toLocaleString()} cookies found in this Firefox profile.`;
@@ -41,12 +43,37 @@ async function loadCookies() {
   }
 }
 
+async function loadContainerNames() {
+  try {
+    const identities = await browser.contextualIdentities.query({});
+    containerNames = Object.fromEntries(
+      identities.map(identity => [identity.cookieStoreId, identity.name])
+    );
+  } catch (error) {
+    console.warn('Could not load Firefox container names:', error);
+    containerNames = {};
+  }
+}
+
+function getStoreLabel(storeId) {
+  if (!storeId || storeId === 'firefox-default' || storeId === '0') return 'Default';
+  if (storeId.startsWith('firefox-container-')) {
+    return containerNames[storeId] || storeId;
+  }
+  if (storeId.startsWith('firefox-private-')) return 'Private Browsing';
+  return containerNames[storeId] || storeId;
+}
+
 function populateStores() {
   const select = $('storeFilter');
   const current = select.value;
-  const stores = [...new Set(inventory.map(c => c.storeId).filter(Boolean))].sort();
+  const stores = [...new Set([
+    'firefox-default',
+    ...Object.keys(containerNames),
+    ...inventory.map(cookie => cookie.storeId).filter(Boolean)
+  ])].sort((a, b) => getStoreLabel(a).localeCompare(getStoreLabel(b)));
   select.replaceChildren(new Option('All containers / stores', ''));
-  for (const store of stores) select.add(new Option(store, store));
+  for (const store of stores) select.add(new Option(getStoreLabel(store), store));
   select.value = stores.includes(current) ? current : '';
 }
 
@@ -71,7 +98,7 @@ function render() {
     domain.textContent = `${cookie.domain}${cookie.path || '/'}`;
     const meta = document.createElement('div');
     meta.className = 'cookie-meta';
-    const flags = [cookie.secure ? 'Secure' : 'Not Secure', cookie.httpOnly ? 'HttpOnly' : 'Script-accessible', `SameSite: ${cookie.sameSite || 'unspecified'}`, cookie.partitionKey ? 'Partitioned' : 'Unpartitioned', `Store: ${cookie.storeId || 'default'}`];
+    const flags = [cookie.secure ? 'Secure' : 'Not Secure', cookie.httpOnly ? 'HttpOnly' : 'Script-accessible', `SameSite: ${cookie.sameSite || 'unspecified'}`, cookie.partitionKey ? 'Partitioned' : 'Unpartitioned', `Store: ${getStoreLabel(cookie.storeId)}`];
     meta.textContent = flags.join(' · ');
     info.append(name, domain, meta);
     const actions = document.createElement('div');
@@ -147,7 +174,7 @@ async function openDetails(cookie) {
   addDetail(flags, 'HttpOnly', enriched.httpOnly ? 'Yes' : 'No');
   addDetail(flags, 'SameSite', enriched.sameSite || 'Unspecified');
   addDetail(flags, 'Session cookie', enriched.session ? 'Yes' : 'No');
-  addDetail(flags, 'Store / container', enriched.storeId || 'Default');
+  addDetail(flags, 'Store / container', getStoreLabel(enriched.storeId));
   addDetail(flags, 'First-party domain', enriched.firstPartyDomain || 'Not provided');
   addDetail(flags, 'Partition key', enriched.partitionKey?.topLevelSite || 'Unpartitioned');
   addDetail(flags, 'Expires', enriched.expirationDate ? new Date(enriched.expirationDate * 1000).toLocaleString() : 'Session');
