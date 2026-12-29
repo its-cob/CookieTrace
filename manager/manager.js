@@ -1,4 +1,4 @@
-import { getCookieInsights, decodeFlags, getLifespanText, getChurnText } from '../lib/cookieInsights.js';
+import { getCookieInsights, getPlainLanguageExplanation, decodeFlags, getLifespanText, getChurnText } from '../lib/cookieInsights.js';
 
 const $ = (id) => document.getElementById(id);
 let inventory = [];
@@ -217,6 +217,30 @@ async function openDetails(cookie) {
   purpose.textContent = insights.purpose || 'No purpose information available.';
   heading.append(title, technical, owner, purpose);
   content.append(heading);
+
+  const explanation = getPlainLanguageExplanation(enriched);
+  const plain = document.createElement('section');
+  plain.className = 'detail-summary plain-explanation';
+  const plainHeading = document.createElement('h3');
+  plainHeading.textContent = 'In plain English';
+  plain.appendChild(plainHeading);
+  const plainTitle = document.createElement('p');
+  plainTitle.textContent = explanation.title;
+  plainTitle.style.fontWeight = '700';
+  plain.appendChild(plainTitle);
+  for (const [label, value] of [
+    ['What it does', explanation.purpose],
+    ['Information used', explanation.data],
+    ['Tracking and privacy', explanation.tracking],
+    ['How certain is this?', explanation.confidence],
+  ]) {
+    const item = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = label + ': ';
+    item.append(strong, document.createTextNode(value));
+    plain.appendChild(item);
+  }
+  content.appendChild(plain);
 
   const impact = document.createElement('div');
   impact.className = 'details-grid';
