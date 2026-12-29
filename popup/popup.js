@@ -1,6 +1,7 @@
 import { sanitizeInput, formatTime, isIncognito } from '../lib/utils.js';
 import {
   getCookieInsights,
+  getPlainLanguageExplanation,
   decodeFlags,
   getLifespanText,
   getChurnText,
@@ -752,6 +753,7 @@ function showCookieDetail(cookie) {
   detailDiv.className = 'cookie-detail';
 
   detailDiv.appendChild(buildHeaderZone(cookie, insights));
+  detailDiv.appendChild(buildPlainLanguageZone(cookie));
   detailDiv.appendChild(buildImpactZone(insights));
   detailDiv.appendChild(buildFlagsZone(cookie));
   detailDiv.appendChild(buildFootprintZone(cookie));
@@ -815,6 +817,40 @@ function buildHeaderZone(cookie, insights) {
   purpose.textContent = insights.purpose;
   zone.appendChild(purpose);
 
+  return zone;
+}
+
+// Plain-English explanation displayed alongside the existing cookie actions.
+function buildPlainLanguageZone(cookie) {
+  const explanation = getPlainLanguageExplanation(cookie);
+  const zone = document.createElement('section');
+  zone.className = 'plain-explanation';
+  const heading = document.createElement('h3');
+  heading.className = 'cd-zone-heading';
+  heading.textContent = 'In plain English';
+  zone.appendChild(heading);
+
+  const title = document.createElement('strong');
+  title.className = 'plain-explanation-title';
+  title.textContent = explanation.title;
+  zone.appendChild(title);
+
+  for (const [label, value] of [
+    ['What it does', explanation.purpose],
+    ['Information used', explanation.data],
+    ['Tracking and privacy', explanation.tracking],
+    ['How certain is this?', explanation.confidence],
+  ]) {
+    const item = document.createElement('div');
+    item.className = 'plain-explanation-item';
+    const labelEl = document.createElement('div');
+    labelEl.className = 'plain-explanation-label';
+    labelEl.textContent = label;
+    const valueEl = document.createElement('p');
+    valueEl.textContent = value;
+    item.append(labelEl, valueEl);
+    zone.appendChild(item);
+  }
   return zone;
 }
 
