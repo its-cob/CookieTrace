@@ -1798,3 +1798,35 @@ body[data-tab="rules"] .action-bar {
   font-weight: 600;
   color: var(--text-primary);
 }
+
+
+/* Plain-language cookie explanation */
+.plain-explanation {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.plain-explanation-title {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.plain-explanation-item {
+  display: grid;
+  gap: 2px;
+}
+.plain-explanation-label {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.plain-explanation-item p {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
