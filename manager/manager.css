@@ -7,3 +7,8 @@
 .cookie-observations{margin-top:5px;color:#9ba8b8;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:850px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid #search{grid-column:1/-1}}
 @media(max-width:520px){.filter-grid{grid-template-columns:1fr}.filter-grid #search{grid-column:auto}.toolbar{align-items:stretch;flex-direction:column}}
+
+
+.plain-explanation{background:#141c27;border-color:#394657}
+.plain-explanation h3{margin:0 0 8px}
+.plain-explanation p{margin:5px 0;color:#b9c5d3;overflow-wrap:anywhere}
