@@ -12,3 +12,11 @@
 .plain-explanation{background:#141c27;border-color:#394657}
 .plain-explanation h3{margin:0 0 8px}
 .plain-explanation p{margin:5px 0;color:#b9c5d3;overflow-wrap:anywhere}
+
+/* Bulk selection */
+.bulk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:#1b2735;border:1px solid #3979d8;border-radius:8px}
+.bulk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bulk-actions button{padding:7px 11px}
+.cookie-select{width:18px;height:18px;flex:0 0 auto;accent-color:#3979d8;cursor:pointer}
+.cookie{align-items:center}
+@media(max-width:650px){.bulk-toolbar{align-items:flex-start;flex-direction:column}.bulk-actions{width:100%}.bulk-actions button{flex:1}}
