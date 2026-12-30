@@ -1,4 +1,8 @@
-# CookieTrace
+<p align="center">
+  <img src="https://raw.githubusercontent.com/its-cob/CookieTrace/main/assets/icons/icon128.png" alt="CookieTrace logo" width="128">
+</p>
+
+<h1 align="center">CookieTrace</h1>
 
 Maintained by **COB**. CookieTrace is based on the MIT-licensed CookieGuard project by TheJaydenProject. The original copyright and licence notices are retained in [`LICENSE`](LICENSE).
 
