@@ -48,6 +48,10 @@ async function loadCookies() {
       ...cookie,
       identityHash: await createIdentityHash(cookie)
     })));
+    const currentHashes = new Set(inventory.map(cookie => cookie.identityHash));
+    for (const hash of selectedCookies.keys()) {
+      if (!currentHashes.has(hash)) selectedCookies.delete(hash);
+    }
     try {
       const blocked = await send({ type: 'GET_BLOCKED_COOKIES' });
       blockedCookieRules = blocked.rules || {};
@@ -229,8 +233,10 @@ function render() {
 
 function updateSelectionUI() {
   const count = selectedCookies.size;
-  $('bulkToolbar').hidden = count === 0;
+  $('bulkToolbar').hidden = filtered.length === 0;
   $('selectedCount').textContent = `${count.toLocaleString()} cookie${count === 1 ? '' : 's'} selected`;
+  $('selectAllMatching').disabled = count >= filtered.length;
+  for (const id of ['clearSelection', 'bulkDelete', 'bulkBlock', 'bulkUnblock']) $(id).disabled = count === 0;
 }
 
 function selectAllMatching() {
