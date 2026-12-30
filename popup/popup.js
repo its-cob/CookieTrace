@@ -50,6 +50,9 @@ function setChildren(parent, htmlString) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const versionElement = document.getElementById('appVersion');
+  if (versionElement) versionElement.textContent = browser.runtime.getManifest().version;
+
   initializeEventListeners();
 
   const urlParams = new URLSearchParams(window.location.search);
