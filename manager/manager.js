@@ -1,4 +1,5 @@
 import { getCookieInsights, getPlainLanguageExplanation, decodeFlags, getLifespanText, getChurnText } from '../lib/cookieInsights.js';
+import { createIdentityHash } from '../lib/utils.js';
 
 const $ = (id) => document.getElementById(id);
 let inventory = [];
@@ -6,6 +7,8 @@ let filtered = [];
 let editingCookie = null;
 let containerNames = {};
 let monitoringRecords = [];
+let blockedCookieRules = {};
+const selectedCookies = new Map();
 
 document.addEventListener('DOMContentLoaded', async () => {
   $('refresh').addEventListener('click', loadCookies);
@@ -24,6 +27,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('revealValue').textContent = field.type === 'password' ? 'Show' : 'Hide';
   });
   $('cookieForm').addEventListener('submit', saveCookie);
+  $('selectAllMatching').addEventListener('click', selectAllMatching);
+  $('clearSelection').addEventListener('click', clearSelection);
+  $('bulkDelete').addEventListener('click', () => runBulkAction('delete'));
+  $('bulkBlock').addEventListener('click', () => runBulkAction('block'));
+  $('bulkUnblock').addEventListener('click', () => runBulkAction('unblock'));
   await loadCookies();
 });
 
@@ -36,7 +44,17 @@ async function loadCookies() {
   try {
     const response = await send({ type: 'GET_COOKIE_INVENTORY' });
     if (response.error) throw new Error(response.error);
-    inventory = response.cookies || [];
+    inventory = await Promise.all((response.cookies || []).map(async cookie => ({
+      ...cookie,
+      identityHash: await createIdentityHash(cookie)
+    })));
+    try {
+      const blocked = await send({ type: 'GET_BLOCKED_COOKIES' });
+      blockedCookieRules = blocked.rules || {};
+    } catch (ruleError) {
+      console.warn('Could not load cookie blocking rules:', ruleError);
+      blockedCookieRules = {};
+    }
     try {
       const monitored = await send({ type: 'GET_COOKIES' });
       monitoringRecords = monitored.cookies || [];
@@ -157,6 +175,16 @@ function render() {
   for (const cookie of filtered.slice(0, limit)) {
     const row = document.createElement('article');
     row.className = 'cookie';
+    const select = document.createElement('input');
+    select.type = 'checkbox';
+    select.className = 'cookie-select';
+    select.checked = selectedCookies.has(cookie.identityHash);
+    select.setAttribute('aria-label', `Select ${cookie.name} from ${getStoreLabel(cookie.storeId)}`);
+    select.addEventListener('change', () => {
+      if (select.checked) selectedCookies.set(cookie.identityHash, cookie);
+      else selectedCookies.delete(cookie.identityHash);
+      updateSelectionUI();
+    });
     const info = document.createElement('div');
     info.className = 'cookie-info';
     const name = document.createElement('div');
@@ -190,11 +218,106 @@ function render() {
     remove.textContent = 'Delete';
     remove.addEventListener('click', () => deleteCookie(cookie));
     actions.append(details, edit, remove);
-    row.append(info, actions);
+    row.append(select, info, actions);
     list.append(row);
   }
+  updateSelectionUI();
   $('limitNotice').hidden = filtered.length <= limit;
   $('limitNotice').textContent = `Showing the first ${limit} of ${filtered.length.toLocaleString()} matching cookies. Refine your filters to see others.`;
+}
+
+
+function updateSelectionUI() {
+  const count = selectedCookies.size;
+  $('bulkToolbar').hidden = count === 0;
+  $('selectedCount').textContent = `${count.toLocaleString()} cookie${count === 1 ? '' : 's'} selected`;
+}
+
+function selectAllMatching() {
+  for (const cookie of filtered) selectedCookies.set(cookie.identityHash, cookie);
+  render();
+}
+
+function clearSelection() {
+  selectedCookies.clear();
+  render();
+}
+
+function getContainerBreakdown(cookies) {
+  const counts = new Map();
+  for (const cookie of cookies) {
+    const label = getStoreLabel(cookie.storeId);
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([name, count]) => `  • ${name}: ${count}`)
+    .join('\\n');
+}
+
+async function runBulkAction(action) {
+  const selected = [...selectedCookies.values()];
+  if (!selected.length) return;
+
+  const eligible = action === 'block'
+    ? selected.filter(cookie => !blockedCookieRules[cookie.identityHash])
+    : action === 'unblock'
+      ? selected.filter(cookie => !!blockedCookieRules[cookie.identityHash])
+      : selected;
+
+  if (!eligible.length) {
+    $('status').textContent = action === 'block'
+      ? 'All selected cookies already have blocking rules.'
+      : action === 'unblock'
+        ? 'None of the selected cookies has an active blocking rule.'
+        : 'No cookies selected.';
+    return;
+  }
+
+  const actionLabel = action === 'delete' ? 'delete' : action === 'block' ? 'block' : 'unblock';
+  const warning = action === 'delete'
+    ? '\\n\\nDeleting cookies may sign you out or reset site preferences.'
+    : action === 'block'
+      ? '\\n\\nBlocking will create a rule and remove each existing cookie.'
+      : '\\n\\nUnblocking removes the rules. It does not recreate deleted cookies.';
+  const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\\n${getContainerBreakdown(eligible)}${warning}\\n\\nContinue?`;
+  if (!confirm(prompt)) return;
+
+  let succeeded = 0;
+  const failures = [];
+  for (const cookie of eligible) {
+    try {
+      let response;
+      if (action === 'delete') {
+        response = await send({ type: 'REMOVE_MANAGED_COOKIE', cookie });
+      } else if (action === 'block') {
+        response = await send({ type: 'BLOCK_COOKIE', cookie });
+        if (!response.error) blockedCookieRules[cookie.identityHash] = {
+          name: cookie.name, domain: cookie.domain, path: cookie.path,
+          storeId: cookie.storeId, firstPartyDomain: cookie.firstPartyDomain || '',
+          partitionKey: cookie.partitionKey || null
+        };
+      } else {
+        response = await send({
+          type: 'UNBLOCK_COOKIE',
+          identityHash: cookie.identityHash,
+          storeId: cookie.storeId
+        });
+        if (!response.error) delete blockedCookieRules[cookie.identityHash];
+      }
+      if (response?.error) throw new Error(response.error);
+      succeeded++;
+    } catch (error) {
+      failures.push(`${cookie.name} (${cookie.domain}, ${getStoreLabel(cookie.storeId)}): ${error.message}`);
+    }
+  }
+
+  selectedCookies.clear();
+  await loadCookies();
+  const summary = `${actionLabel[0].toUpperCase() + actionLabel.slice(1)} complete: ${succeeded} of ${eligible.length} succeeded.`;
+  $('status').textContent = failures.length
+    ? `${summary} ${failures.length} failed: ${failures.slice(0, 5).join(' | ')}${failures.length > 5 ? ' | …' : ''}`
+    : summary;
 }
 
 async function openDetails(cookie) {
