@@ -719,11 +719,13 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         // preserves the exact identity for records restored from an older
         // session snapshot that may not contain firstPartyDomain metadata.
         const identityHash = cookie.identityHash || await createIdentityHash(cookie);
-        let liveCookie = cookie;
+        let liveCookie = null;
+        let lookupSucceeded = false;
         try {
           let allCookies;
           try { allCookies = await browser.cookies.getAll({ partitionKey: {} }); }
           catch (_) { allCookies = await browser.cookies.getAll({}); }
+          lookupSucceeded = true;
           for (const candidate of allCookies) {
             if (await createIdentityHash(candidate) === identityHash) {
               liveCookie = candidate;
@@ -733,8 +735,27 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         } catch (lookupError) {
           console.warn('[CookieTrace] Could not refresh cookie metadata before blocking:', lookupError);
         }
-        await storage.blockCookie(identityHash, liveCookie);
-        cacheBlockedCookie(identityHash, liveCookie);
+
+        // A history event may describe a cookie that no longer exists and may
+        // not contain all fields required by cookies.remove(). Save the rule
+        // without attempting removal when the live-cookie lookup confirms it
+        // is already absent. Future recreations will still be intercepted.
+        if (!liveCookie && !lookupSucceeded && !cookie.path) {
+          sendResponse({ error: 'Could not verify whether this historical cookie still exists. Refresh and try again.' });
+          return;
+        }
+
+        const ruleCookie = liveCookie || cookie;
+        await storage.blockCookie(identityHash, ruleCookie);
+        cacheBlockedCookie(identityHash, ruleCookie);
+
+        if (!liveCookie) {
+          state.identityMap.delete(identityHash);
+          triggerStateSave();
+          sendResponse({ success: true, identityHash });
+          return;
+        }
+
         const removal = await removeCookieRecord(liveCookie, identityHash);
         if (!removal?.success) {
           // Keep the rule active: if Firefox refused this removal, a later
