@@ -489,6 +489,33 @@ function createHistoryItemElement(event) {
   item.appendChild(mainDiv);
   item.appendChild(time);
 
+  const canOpenDetails = !!(event.name && event.domain && event.storeId && event.identityHash)
+    && event.action !== 'bulk_deleted'
+    && event.action !== 'blocked';
+
+  if (canOpenDetails) {
+    item.classList.add('history-item-clickable');
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('aria-label', `View details for cookie ${event.name} on ${event.domain}`);
+    const openDetails = () => {
+      const liveCookie = state.cookies.find(cookie =>
+        cookie.identityHash && cookie.identityHash === event.identityHash
+      );
+      showCookieDetail({ ...event, ...(liveCookie || {}) }, {
+        historyEvent: event,
+        isLive: !!liveCookie,
+      });
+    };
+    item.addEventListener('click', openDetails);
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openDetails();
+      }
+    });
+  }
+
   return item;
 }
 
@@ -740,8 +767,11 @@ function switchTab(tabName) {
   }
 }
 
-function showCookieDetail(cookie) {
+function showCookieDetail(cookie, options = {}) {
   state.selectedCookie = cookie;
+  const isLive = options.isLive ?? state.cookies.some(active =>
+    active.identityHash && active.identityHash === cookie.identityHash
+  );
   const modal = document.getElementById('detailModal');
   const content = document.getElementById('detailContent');
 
@@ -751,6 +781,14 @@ function showCookieDetail(cookie) {
 
   const detailDiv = document.createElement('div');
   detailDiv.className = 'cookie-detail';
+
+  if (options.historyEvent) {
+    const historyNote = document.createElement('p');
+    historyNote.className = 'detail-history-context';
+    const actionLabel = String(options.historyEvent.action || 'recorded').replace(/_/g, ' ');
+    historyNote.textContent = `History event: ${actionLabel} · ${formatTime(options.historyEvent.timestamp)}${isLive ? ' · Cookie currently exists' : ' · Cookie is not currently active'}`;
+    detailDiv.appendChild(historyNote);
+  }
 
   detailDiv.appendChild(buildHeaderZone(cookie, insights));
   detailDiv.appendChild(buildPlainLanguageZone(cookie));
@@ -762,6 +800,11 @@ function showCookieDetail(cookie) {
 
   document.getElementById('deleteWarning').textContent = getDeleteWarning(insights);
   document.getElementById('blockWarning').textContent = getBlockWarning(insights, sanitizeInput(cookie.etld));
+
+  document.getElementById('deleteCookieBtn').hidden = !isLive;
+  document.getElementById('muteDomainBtn').hidden = !cookie.etld;
+  document.getElementById('blockCookieBtn').hidden = !(cookie.identityHash && cookie.name && cookie.domain && cookie.storeId);
+  document.getElementById('blockDomainBtn').hidden = !(cookie.etld && cookie.storeId);
 
   modal.classList.add('active');
 }
