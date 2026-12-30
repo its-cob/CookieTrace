@@ -593,6 +593,27 @@ body {
   font-size: 12px;
 }
 
+.history-item-clickable {
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.history-item-clickable:hover,
+.history-item-clickable:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.detail-history-context {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .history-item strong {
   font-family: var(--font-mono);
   font-weight: 600;
