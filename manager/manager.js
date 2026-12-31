@@ -39,6 +39,59 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadCookies();
 });
 
+
+function showConfirm({ title, message, confirmLabel = 'Confirm', danger = false }) {
+  const overlay = $('confirmation');
+  const confirmButton = $('confirmAction');
+  const cancelButton = $('cancelConfirmation');
+  $('confirmationTitle').textContent = title;
+  $('confirmationMessage').textContent = message;
+  confirmButton.textContent = confirmLabel;
+  confirmButton.className = danger ? 'danger' : 'primary';
+  overlay.hidden = false;
+  confirmButton.focus();
+
+  return new Promise(resolve => {
+    let settled = false;
+    const previousFocus = document.activeElement;
+    const finish = accepted => {
+      if (settled) return;
+      settled = true;
+      overlay.hidden = true;
+      confirmButton.removeEventListener('click', accept);
+      cancelButton.removeEventListener('click', cancel);
+      overlay.removeEventListener('click', backdrop);
+      document.removeEventListener('keydown', keydown);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+      resolve(accepted);
+    };
+    const accept = () => finish(true);
+    const cancel = () => finish(false);
+    const backdrop = event => {
+      if (event.target === overlay) finish(false);
+    };
+    const keydown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(false);
+      } else if (event.key === 'Tab') {
+        const active = document.activeElement;
+        if (event.shiftKey && active === cancelButton) {
+          event.preventDefault();
+          confirmButton.focus();
+        } else if (!event.shiftKey && active === confirmButton) {
+          event.preventDefault();
+          cancelButton.focus();
+        }
+      }
+    };
+    confirmButton.addEventListener('click', accept);
+    cancelButton.addEventListener('click', cancel);
+    overlay.addEventListener('click', backdrop);
+    document.addEventListener('keydown', keydown);
+  });
+}
+
 async function send(message) {
   return browser.runtime.sendMessage(message);
 }
@@ -326,7 +379,12 @@ function clearBlockedSelection() {
 }
 
 async function unblockSavedRule(rule) {
-  if (!confirm(`Remove the blocking rule for "${rule.name || '(unnamed)'}" on ${rule.domain || '(unknown domain)'}? This will not recreate the cookie.`)) return;
+  if (!await showConfirm({
+    title: 'Remove blocking rule?',
+    message: `Remove the blocking rule for "${rule.name || '(unnamed)'}" on ${rule.domain || '(unknown domain)}'? This will not recreate the cookie.`,
+    confirmLabel: 'Remove rule',
+    danger: true
+  })) return;
   try {
     const response = await send({ type: 'UNBLOCK_COOKIE', identityHash: rule.identityHash, storeId: rule.storeId || 'firefox-default' });
     if (response?.error) throw new Error(response.error);
@@ -348,7 +406,12 @@ async function runBulkUnblockRules() {
     counts.set(label, (counts.get(label) || 0) + 1);
   }
   const breakdown = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, count]) => `  • ${name}: ${count}`).join('\n');
-  if (!confirm(`Remove ${rules.length} blocking rule${rules.length === 1 ? '' : 's'} across ${counts.size} container/store(s):\n${breakdown}\n\nThis will not recreate the cookies. Continue?`)) return;
+  if (!await showConfirm({
+    title: 'Unblock selected rules',
+    message: `Remove ${rules.length} blocking rule${rules.length === 1 ? '' : 's'} across ${counts.size} container/store(s):\n${breakdown}\n\nThis will not recreate the cookies. Continue?`,
+    confirmLabel: 'Unblock rules',
+    danger: true
+  })) return;
   let succeeded = 0;
   const failures = [];
   for (const rule of rules) {
@@ -428,7 +491,12 @@ async function runBulkAction(action) {
     3600000: '1 hour', 21600000: '6 hours', 86400000: '24 hours', 604800000: '7 days'
   }[durationMs] || 'temporary') : 'never expires';
   const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\n${getContainerBreakdown(eligible)}${action === 'block' ? `\n\nBlocking duration: ${durationLabel}.` : ''}${warning}\n\nContinue?`;
-  if (!confirm(prompt)) return;
+  if (!await showConfirm({
+    title: `${actionLabel[0].toUpperCase() + actionLabel.slice(1)} selected cookies?`,
+    message: prompt,
+    confirmLabel: `${actionLabel[0].toUpperCase() + actionLabel.slice(1)} ${eligible.length}`,
+    danger: action === 'delete' || action === 'unblock'
+  })) return;
 
   let succeeded = 0;
   const failures = [];
@@ -666,7 +734,12 @@ async function saveCookie(event) {
 }
 
 async function deleteCookie(cookie) {
-  if (!confirm(`Delete "${cookie.name}" from ${cookie.domain}? This may sign you out or reset site preferences.`)) return;
+  if (!await showConfirm({
+    title: 'Delete cookie?',
+    message: `Delete "${cookie.name}" from ${cookie.domain}? This may sign you out or reset site preferences.`,
+    confirmLabel: 'Delete cookie',
+    danger: true
+  })) return;
   try {
     const response = await send({ type: 'REMOVE_MANAGED_COOKIE', cookie });
     if (response.error) throw new Error(response.error);
