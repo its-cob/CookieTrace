@@ -1851,3 +1851,10 @@ body[data-tab="rules"] .action-bar {
   font-size: 11px;
   line-height: 1.5;
 }
+
+
+/* Locally bundled cookie identification references */
+.cookie-source-references{display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid var(--border)}
+.cookie-source-references a{width:fit-content;color:var(--accent);font-size:11px;text-decoration:none}
+.cookie-source-references a:hover{text-decoration:underline}
+.cookie-source-reviewed{margin:2px 0 0;color:var(--text-tertiary);font-size:10px}
