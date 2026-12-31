@@ -9,6 +9,7 @@ let containerNames = {};
 let monitoringRecords = [];
 let blockedCookieRules = {};
 const selectedCookies = new Map();
+const selectedBlockedRules = new Map();
 
 document.addEventListener('DOMContentLoaded', async () => {
   $('refresh').addEventListener('click', loadCookies);
@@ -32,6 +33,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('bulkDelete').addEventListener('click', () => runBulkAction('delete'));
   $('bulkBlock').addEventListener('click', () => runBulkAction('block'));
   $('bulkUnblock').addEventListener('click', () => runBulkAction('unblock'));
+  $('selectAllBlocked').addEventListener('click', selectAllBlocked);
+  $('clearBlockedSelection').addEventListener('click', clearBlockedSelection);
+  $('bulkUnblockRules').addEventListener('click', runBulkUnblockRules);
   await loadCookies();
 });
 
@@ -55,6 +59,10 @@ async function loadCookies() {
     try {
       const blocked = await send({ type: 'GET_BLOCKED_COOKIES' });
       blockedCookieRules = blocked.rules || {};
+    const currentRuleHashes = new Set(Object.keys(blockedCookieRules));
+    for (const hash of selectedBlockedRules.keys()) {
+      if (!currentRuleHashes.has(hash)) selectedBlockedRules.delete(hash);
+    }
     } catch (ruleError) {
       console.warn('Could not load cookie blocking rules:', ruleError);
       blockedCookieRules = {};
@@ -226,10 +234,136 @@ function render() {
     list.append(row);
   }
   updateSelectionUI();
+  renderBlockedRules();
   $('limitNotice').hidden = filtered.length <= limit;
   $('limitNotice').textContent = `Showing the first ${limit} of ${filtered.length.toLocaleString()} matching cookies. Refine your filters to see others.`;
 }
 
+
+function renderBlockedRules() {
+  const section = $('blockedRulesSection');
+  const list = $('blockedRulesList');
+  const query = $('search').value.trim().toLowerCase();
+  const store = $('storeFilter').value;
+  const rules = Object.entries(blockedCookieRules || {}).map(([identityHash, rule]) => ({
+    ...rule,
+    identityHash,
+    storeId: rule.storeId || 'firefox-default'
+  })).filter(rule => {
+    const searchable = `${rule.name || '(unnamed)'} ${rule.domain || ''} ${rule.path || '/'} ${getStoreLabel(rule.storeId)}`.toLowerCase();
+    return (!store || rule.storeId === store) && (!query || searchable.includes(query));
+  }).sort((a, b) => (a.domain || '').localeCompare(b.domain || '') || (a.name || '').localeCompare(b.name || ''));
+
+  list.replaceChildren();
+  section.hidden = Object.keys(blockedCookieRules || {}).length === 0;
+  $('blockedRulesCount').textContent = `${rules.length.toLocaleString()} blocked rule${rules.length === 1 ? '' : 's'}${rules.length !== Object.keys(blockedCookieRules || {}).length ? ' matching filters' : ''}`;
+  for (const rule of rules) {
+    const row = document.createElement('article');
+    row.className = 'cookie blocked-rule';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'cookie-select';
+    checkbox.checked = selectedBlockedRules.has(rule.identityHash);
+    checkbox.setAttribute('aria-label', `Select blocked rule ${rule.name} from ${getStoreLabel(rule.storeId)}`);
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedBlockedRules.set(rule.identityHash, rule);
+      else selectedBlockedRules.delete(rule.identityHash);
+      updateBlockedRulesUI();
+    });
+    const info = document.createElement('div');
+    info.className = 'cookie-info';
+    const name = document.createElement('div');
+    name.className = 'cookie-name';
+    name.textContent = rule.name || '(unnamed)';
+    const domain = document.createElement('div');
+    domain.className = 'cookie-domain';
+    domain.textContent = `${rule.domain || '(unknown domain)'}${rule.path || '/'}`;
+    const meta = document.createElement('div');
+    meta.className = 'cookie-meta';
+    meta.textContent = `Container: ${getStoreLabel(rule.storeId)} · Saved blocking rule`;
+    info.append(name, domain, meta);
+    const actions = document.createElement('div');
+    actions.className = 'cookie-actions';
+    const unblock = document.createElement('button');
+    unblock.className = 'secondary';
+    unblock.textContent = 'Unblock';
+    unblock.addEventListener('click', () => unblockSavedRule(rule));
+    actions.append(unblock);
+    row.append(checkbox, info, actions);
+    list.append(row);
+  }
+  updateBlockedRulesUI();
+}
+
+function updateBlockedRulesUI() {
+  const count = selectedBlockedRules.size;
+  $('blockedBulkToolbar').hidden = Object.keys(blockedCookieRules || {}).length === 0;
+  $('blockedSelectedCount').textContent = `${count.toLocaleString()} blocked rule${count === 1 ? '' : 's'} selected`;
+  $('selectAllBlocked').disabled = count >= $('blockedRulesList').querySelectorAll('.blocked-rule').length;
+  $('clearBlockedSelection').disabled = count === 0;
+  $('bulkUnblockRules').disabled = count === 0;
+}
+
+function selectAllBlocked() {
+  const query = $('search').value.trim().toLowerCase();
+  const store = $('storeFilter').value;
+  for (const [identityHash, rule] of Object.entries(blockedCookieRules || {})) {
+    const storeId = rule.storeId || 'firefox-default';
+    const searchable = `${rule.name || '(unnamed)'} ${rule.domain || ''} ${rule.path || '/'} ${getStoreLabel(storeId)}`.toLowerCase();
+    if ((!store || storeId === store) && (!query || searchable.includes(query))) {
+      selectedBlockedRules.set(identityHash, { ...rule, identityHash, storeId });
+    }
+  }
+  renderBlockedRules();
+}
+
+function clearBlockedSelection() {
+  selectedBlockedRules.clear();
+  renderBlockedRules();
+}
+
+async function unblockSavedRule(rule) {
+  if (!confirm(`Remove the blocking rule for "${rule.name || '(unnamed)'}" on ${rule.domain || '(unknown domain)'}? This will not recreate the cookie.`)) return;
+  try {
+    const response = await send({ type: 'UNBLOCK_COOKIE', identityHash: rule.identityHash, storeId: rule.storeId || 'firefox-default' });
+    if (response?.error) throw new Error(response.error);
+    delete blockedCookieRules[rule.identityHash];
+    selectedBlockedRules.delete(rule.identityHash);
+    renderBlockedRules();
+    $('status').textContent = `Removed the blocking rule for ${rule.name || '(unnamed)'}.`;
+  } catch (error) {
+    $('status').textContent = `Could not remove blocking rule: ${error.message}`;
+  }
+}
+
+async function runBulkUnblockRules() {
+  const rules = [...selectedBlockedRules.values()];
+  if (!rules.length) return;
+  const counts = new Map();
+  for (const rule of rules) {
+    const label = getStoreLabel(rule.storeId || 'firefox-default');
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  const breakdown = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, count]) => `  • ${name}: ${count}`).join('\n');
+  if (!confirm(`Remove ${rules.length} blocking rule${rules.length === 1 ? '' : 's'} across ${counts.size} container/store(s):\n${breakdown}\n\nThis will not recreate the cookies. Continue?`)) return;
+  let succeeded = 0;
+  const failures = [];
+  for (const rule of rules) {
+    try {
+      const response = await send({ type: 'UNBLOCK_COOKIE', identityHash: rule.identityHash, storeId: rule.storeId || 'firefox-default' });
+      if (response?.error) throw new Error(response.error);
+      delete blockedCookieRules[rule.identityHash];
+      succeeded++;
+    } catch (error) {
+      failures.push(`${rule.name || '(unnamed)'} (${rule.domain || 'unknown domain'}, ${getStoreLabel(rule.storeId || 'firefox-default')}): ${error.message}`);
+    }
+  }
+  selectedBlockedRules.clear();
+  renderBlockedRules();
+  $('status').textContent = failures.length
+    ? `Unblock complete: ${succeeded} of ${rules.length} succeeded. ${failures.length} failed: ${failures.slice(0, 5).join(' | ')}${failures.length > 5 ? ' | …' : ''}`
+    : `Unblock complete: ${succeeded} of ${rules.length} blocking rules removed.`;
+}
 
 function updateSelectionUI() {
   const count = selectedCookies.size;
