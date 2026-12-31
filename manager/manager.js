@@ -381,7 +381,7 @@ function clearBlockedSelection() {
 async function unblockSavedRule(rule) {
   if (!await showConfirm({
     title: 'Remove blocking rule?',
-    message: `Remove the blocking rule for "${rule.name || '(unnamed)'}" on ${rule.domain || '(unknown domain)}'? This will not recreate the cookie.`,
+    message: `Remove the blocking rule for "${rule.name || '(unnamed)'}" on ${rule.domain || '(unknown domain)'}? This will not recreate the cookie.`,
     confirmLabel: 'Remove rule',
     danger: true
   })) return;
