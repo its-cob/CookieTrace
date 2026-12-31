@@ -34,3 +34,13 @@
 .bulk-duration{display:flex;align-items:center;gap:7px;color:#c7d1de;font-size:12px}
 .bulk-duration select{padding:7px 9px}
 @media(max-width:650px){.bulk-duration{width:100%;justify-content:space-between}.bulk-duration select{flex:1}}
+
+
+/* In-extension confirmation dialog */
+.confirmation-dialog{width:min(520px,100%)}
+.confirmation-dialog .dialog-head{margin-bottom:10px}
+.confirmation-message{margin:0;color:#c7d1de;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+.confirmation-dialog .dialog-actions{margin-top:22px}
+.confirmation-dialog .danger{background:#8b3541;color:#fff}
+.confirmation-dialog .danger:hover{background:#a43d4b}
+button:focus-visible{outline:2px solid #79aaff;outline-offset:2px}
