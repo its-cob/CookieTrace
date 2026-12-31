@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 function showConfirm({ title, message, confirmLabel = 'Confirm', danger = false }) {
+  const previousFocus = document.activeElement;
   const overlay = $('confirmation');
   const confirmButton = $('confirmAction');
   const cancelButton = $('cancelConfirmation');
@@ -53,7 +54,6 @@ function showConfirm({ title, message, confirmLabel = 'Confirm', danger = false 
 
   return new Promise(resolve => {
     let settled = false;
-    const previousFocus = document.activeElement;
     const finish = accepted => {
       if (settled) return;
       settled = true;
@@ -458,7 +458,7 @@ function getContainerBreakdown(cookies) {
   return [...counts.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([name, count]) => `  • ${name}: ${count}`)
-    .join('\\n');
+    .join('\n');
 }
 
 async function runBulkAction(action) {
