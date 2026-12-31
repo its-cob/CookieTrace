@@ -198,11 +198,12 @@ export class StorageManager {
     }
   }
 
-  async blockCookie(identityHash, cookie) {
+  async blockCookie(identityHash, cookie, durationMs = null) {
     const isPrivate = cookie.storeId === '1' || cookie.storeId === 'firefox-private';
     const area = isPrivate ? browser.storage.session : browser.storage.local;
     const stored = await area.get(STORAGE_KEYS.BLOCKED_COOKIES);
     const rules = stored[STORAGE_KEYS.BLOCKED_COOKIES] || {};
+    const timestamp = Date.now();
     rules[identityHash] = {
       name: cookie.name || '',
       domain: cookie.domain || '',
@@ -210,10 +211,30 @@ export class StorageManager {
       storeId: cookie.storeId || '',
       firstPartyDomain: cookie.firstPartyDomain ?? '',
       partitionKey: cookie.partitionKey || null,
-      timestamp: Date.now()
+      timestamp,
+      expiresAt: Number.isFinite(durationMs) && durationMs > 0 ? timestamp + durationMs : null
     };
     await area.set({ [STORAGE_KEYS.BLOCKED_COOKIES]: rules });
     return rules[identityHash];
+  }
+
+  async removeExpiredBlockedCookies() {
+    const now = Date.now();
+    const removed = [];
+    for (const area of [browser.storage.local, browser.storage.session]) {
+      const stored = await area.get(STORAGE_KEYS.BLOCKED_COOKIES);
+      const rules = stored[STORAGE_KEYS.BLOCKED_COOKIES] || {};
+      let changed = false;
+      for (const [identityHash, rule] of Object.entries(rules)) {
+        if (Number.isFinite(rule.expiresAt) && rule.expiresAt <= now) {
+          removed.push({ identityHash, storeId: rule.storeId || '' });
+          delete rules[identityHash];
+          changed = true;
+        }
+      }
+      if (changed) await area.set({ [STORAGE_KEYS.BLOCKED_COOKIES]: rules });
+    }
+    return removed;
   }
 
   async unblockCookie(identityHash) {
