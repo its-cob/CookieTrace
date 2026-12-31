@@ -936,6 +936,19 @@ export const PATTERN_DICTIONARY = [
     lastReviewed: '2026-12-31',
   },
   {
+    pattern: /^ttcsid(?:_[^;]+)?$/,
+    displayName: 'TikTok Advertising Session Identifier',
+    owner: 'TikTok',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'Stores a TikTok Pixel session identifier used to measure advertising campaign performance and support ad personalisation. The suffix may identify a specific pixel.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'TikTok Pixel cookie specifications', url: 'https://ads.tiktok.com/resources/help/article/using-cookies-with-tiktok-pixel', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+
+  {
     pattern: /^AMCV_[^;]+(?:@|%40)AdobeOrg$/,
     displayName: 'Adobe Experience Cloud Visitor ID',
     owner: 'Adobe Inc.',
