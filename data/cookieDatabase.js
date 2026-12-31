@@ -247,7 +247,7 @@ export const COOKIE_DICTIONARY = {
 };
 
 // Pattern-based matches for cookie names that embed a property/site-specific suffix.
-const PATTERN_DICTIONARY = [
+export const PATTERN_DICTIONARY = [
   {
     pattern: /^_ga_[A-Z0-9]+$/,
     displayName: 'Google Analytics 4 Session Identifier',
