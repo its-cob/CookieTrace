@@ -44,6 +44,18 @@
         <button id="bulkDelete" class="danger" type="button">Delete selected</button>
       </div>
     </section>
+    <section id="blockedRulesSection" class="blocked-rules-section" hidden aria-labelledby="blockedRulesHeading">
+      <div class="blocked-rules-heading"><h2 id="blockedRulesHeading">Blocked cookies</h2><span id="blockedRulesCount">0 blocked rules</span></div>
+      <section id="blockedBulkToolbar" class="bulk-toolbar" hidden aria-label="Bulk blocked-rule actions">
+        <strong id="blockedSelectedCount">0 blocked rules selected</strong>
+        <div class="bulk-actions">
+          <button id="selectAllBlocked" class="secondary" type="button">Select all matching</button>
+          <button id="clearBlockedSelection" class="secondary" type="button">Clear selection</button>
+          <button id="bulkUnblockRules" class="secondary" type="button">Unblock selected</button>
+        </div>
+      </section>
+      <section id="blockedRulesList" class="cookie-list"></section>
+    </section>
     <section id="cookieList" class="cookie-list"></section>
     <p id="limitNotice" class="notice" hidden></p>
   </main>
