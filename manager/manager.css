@@ -21,3 +21,12 @@
 .cookie-select{width:18px;height:18px;flex:0 0 auto;accent-color:#3979d8;cursor:pointer}
 .cookie{align-items:center}
 @media(max-width:650px){.bulk-toolbar{align-items:flex-start;flex-direction:column}.bulk-actions{width:100%}.bulk-actions button{flex:1}}
+
+
+/* Saved blocking-rule inventory */
+.blocked-rules-section{margin:22px 0;padding:16px;background:#141b25;border:1px solid #394657;border-radius:9px}
+.blocked-rules-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.blocked-rules-heading h2{margin:0;font-size:17px}
+.blocked-rules-heading span{color:#9ba8b8;font-size:12px}
+.blocked-rules-section .bulk-toolbar{margin-bottom:12px}
+.blocked-rule{background:#1b2430}
