@@ -35,6 +35,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Distinguishes legitimate visitors from bots and automated traffic to protect the site from abuse.',
     privacyThreat: 'low',
     breakageImpact: 'critical',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   'cf_clearance': {
     displayName: 'Cloudflare Challenge Clearance',
@@ -43,6 +46,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Records that you have already passed a Cloudflare security check, such as a CAPTCHA or JS challenge.',
     privacyThreat: 'low',
     breakageImpact: 'critical',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare clearance documentation","url":"https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/","type":"official"},{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '__cflb': {
     displayName: 'Cloudflare Load Balancer',
@@ -51,6 +57,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Routes your requests to a consistent backend server for session continuity.',
     privacyThreat: 'low',
     breakageImpact: 'medium',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '_ga': {
     displayName: 'Google Analytics Client ID',
@@ -59,6 +68,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Assigns a randomly generated ID to distinguish you from other visitors for site usage statistics.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Google Analytics 4 cookie usage","url":"https://support.google.com/analytics/answer/11397207?hl=en","type":"official"},{"name":"How Google uses cookies","url":"https://policies.google.com/technologies/cookies?hl=en-GB","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '_gid': {
     displayName: 'Google Analytics Session ID',
@@ -67,6 +79,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Distinguishes unique users for a 24-hour window to compile aggregate usage statistics.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{"name":"UK Government cookie details","url":"https://changestoukcompanylaw.campaign.gov.uk/cookie-details/","type":"public-sector"}],
+    lastReviewed: '2026-12-31',
   },
   '_gat': {
     displayName: 'Google Analytics Throttle',
@@ -75,6 +90,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Used to throttle the rate of requests sent to Google Analytics.',
     privacyThreat: 'low',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{"name":"UK Government cookie details","url":"https://changestoukcompanylaw.campaign.gov.uk/cookie-details/","type":"public-sector"}],
+    lastReviewed: '2026-12-31',
   },
   '_gcl_au': {
     displayName: 'Google Ads Conversion Linker',
@@ -83,6 +101,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Stores and links ad click information to conversions for Google Ads campaign measurement.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Google Tag Manager: Conversion linker","url":"https://support.google.com/tagmanager/answer/7549390","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   'NID': {
     displayName: 'Google Personalization Identifier',
@@ -91,6 +112,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Remembers your preferences and personalizes ads across Google services.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"How Google uses cookies","url":"https://policies.google.com/technologies/cookies?hl=en-GB","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '1P_JAR': {
     displayName: 'Google Ad Personalization',
@@ -107,6 +131,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Registers and reports your actions across sites for ad targeting and frequency capping.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"How Google uses cookies","url":"https://policies.google.com/technologies/cookies?hl=en-GB","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   'test_cookie': {
     displayName: 'DoubleClick Cookie Support Check',
@@ -123,6 +150,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Identifies your browser to Meta (Facebook/Instagram) for ad delivery and measurement across sites.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{"name":"Meta Pixel documentation","url":"https://developers.facebook.com/docs/meta-pixel/","type":"official"},{"name":"UK Government cookie details","url":"https://changestoukcompanylaw.campaign.gov.uk/cookie-details/","type":"public-sector"}],
+    lastReviewed: '2026-12-31',
   },
   '_fbc': {
     displayName: 'Meta Click ID',
@@ -131,6 +161,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Stores information about ad clicks that referred you to this site for conversion attribution.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{"name":"Meta Pixel documentation","url":"https://developers.facebook.com/docs/meta-pixel/","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '_uetsid': {
     displayName: 'Microsoft Advertising Session ID',
@@ -155,6 +188,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Persists a unique user ID for Microsoft Clarity session-recording analytics.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   '_clsk': {
     displayName: 'Microsoft Clarity Session ID',
@@ -163,6 +199,9 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Connects multiple page views into a single Microsoft Clarity session recording.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   'lidc': {
     displayName: 'LinkedIn Routing Identifier',
@@ -243,6 +282,95 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Short-lived identifier used by Stripe to detect fraudulent payment activity during checkout.',
     privacyThreat: 'low',
     breakageImpact: 'high',
+  },,
+
+  'CLID': {
+    displayName: 'Microsoft Clarity Visitor Identifier',
+    owner: 'Microsoft Corporation',
+    category: 'Analytics & Session Recording',
+    purpose: 'Identifies the first time Clarity encountered a visitor on any site using Clarity.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'ANONCHK': {
+    displayName: 'Microsoft Advertising Transfer Status',
+    owner: 'Microsoft Corporation',
+    category: 'Advertising Infrastructure',
+    purpose: 'Indicates whether the MUID identifier is transferred to ANID. Microsoft states Clarity does not use ANID and this cookie is therefore always set to 0 in that context.',
+    privacyThreat: 'low',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'MR': {
+    displayName: 'Microsoft Identifier Refresh Flag',
+    owner: 'Microsoft Corporation',
+    category: 'Advertising & Analytics Infrastructure',
+    purpose: 'Indicates whether the Microsoft MUID identifier should be refreshed.',
+    privacyThreat: 'medium',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'MUID': {
+    displayName: 'Microsoft Browser Identifier',
+    owner: 'Microsoft Corporation',
+    category: 'Advertising & Analytics',
+    purpose: 'Identifies unique web browsers visiting Microsoft sites. Microsoft documents uses including advertising, site analytics and operational purposes.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'SM': {
+    displayName: 'Microsoft MUID Synchronisation',
+    owner: 'Microsoft Corporation',
+    category: 'Advertising & Analytics Infrastructure',
+    purpose: 'Synchronises the MUID identifier across Microsoft domains.',
+    privacyThreat: 'medium',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  '_cfuvid': {
+    displayName: 'Cloudflare Rate Limiting Visitor Identifier',
+    owner: 'Cloudflare, Inc.',
+    category: 'Security & Rate Limiting',
+    purpose: 'Helps Cloudflare distinguish individual visitors who share an IP address when a site enables the relevant rate-limiting option.',
+    privacyThreat: 'low',
+    breakageImpact: 'medium',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'cf_ob_info': {
+    displayName: 'Cloudflare Always Online Diagnostic',
+    owner: 'Cloudflare, Inc.',
+    category: 'Site Infrastructure',
+    purpose: 'Stores diagnostic information including the origin server HTTP status, Ray ID and serving data centre for Cloudflare Always Online.',
+    privacyThreat: 'low',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
+  },
+  'cf_use_ob': {
+    displayName: 'Cloudflare Always Online Routing',
+    owner: 'Cloudflare, Inc.',
+    category: 'Site Infrastructure',
+    purpose: 'Tells Cloudflare to retrieve a requested resource from the Always Online cache using the designated port.',
+    privacyThreat: 'low',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Cloudflare cookies documentation","url":"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
 };
 
@@ -295,7 +423,7 @@ export const TRACKER_PATTERNS = [
 
 
 
-export const COOKIE_DATABASE_VERSION = 1;
+export const COOKIE_DATABASE_VERSION = 2;
 
 // Pattern entries are evaluated in declaration order after exact-name matches.
 export const COOKIE_DATABASE = {
