@@ -632,6 +632,9 @@ export const PATTERN_DICTIONARY = [
     purpose: 'Stores and links ad click information to conversions for Google Ads campaign measurement.',
     privacyThreat: 'high',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Google Tag Manager: Conversion linker","url":"https://support.google.com/tagmanager/answer/7549390","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   {
     pattern: /^_hj/,
