@@ -376,226 +376,226 @@ export const COOKIE_DICTIONARY = {
     lastReviewed: '2026-12-31',
   },
   "_Secure-ENID": {
-    displayName: 'Google Search Preferences Identifier',
-      owner: 'Google LLC',
-      category: 'Preferences & Personalisation',
-      purpose: 'Remembers Google Search preferences and other settings, such as language and SafeSearch. Google documents this cookie as an alternative to NID depending on cookie choices.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Search Preferences Identifier",
+  "owner": "Google LLC",
+  "category": "Preferences & Personalisation",
+  "purpose": "Remembers Google Search preferences and other settings, such as language and SafeSearch. Google documents this cookie as an alternative to NID depending on cookie choices.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "__Secure-YNID": {
-    displayName: 'YouTube Preferences and Analytics Identifier',
-      owner: 'Google LLC',
-      category: 'Preferences & Analytics',
-      purpose: 'A YouTube cookie used for purposes similar to NID, including service preferences and analytics. Its exact use can depend on YouTube configuration and account settings.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "YouTube Preferences and Analytics Identifier",
+  "owner": "Google LLC",
+  "category": "Preferences & Analytics",
+  "purpose": "A YouTube cookie used for purposes similar to NID, including service preferences and analytics. Its exact use can depend on YouTube configuration and account settings.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "__Secure-YENID": {
-    displayName: 'YouTube Preferences Identifier',
-      owner: 'Google LLC',
-      category: 'Preferences & Personalisation',
-      purpose: 'Stores YouTube preference information and helps detect or resolve service problems.',
-      privacyThreat: 'low',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "YouTube Preferences Identifier",
+  "owner": "Google LLC",
+  "category": "Preferences & Personalisation",
+  "purpose": "Stores YouTube preference information and helps detect or resolve service problems.",
+  "privacyThreat": "low",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "VISITOR_INFO1_LIVE": {
-    displayName: 'YouTube Visitor and Recommendation Identifier',
-      owner: 'Google LLC',
-      category: 'Personalisation & Analytics',
-      purpose: 'May support personalised YouTube recommendations based on previous views and searches. Google also documents this name as being superseded by __Secure-YNID in relevant contexts.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "YouTube Visitor and Recommendation Identifier",
+  "owner": "Google LLC",
+  "category": "Personalisation & Analytics",
+  "purpose": "May support personalised YouTube recommendations based on previous views and searches. Google also documents this name as being superseded by __Secure-YNID in relevant contexts.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "DSID": {
-    displayName: 'Google Signed-In Advertising Identifier',
-      owner: 'Google LLC',
-      category: 'Advertising & Personalisation',
-      purpose: 'Identifies a signed-in Google user on non-Google sites so that the user's advertising personalisation setting can be respected.',
-      privacyThreat: 'high',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Signed-In Advertising Identifier",
+  "owner": "Google LLC",
+  "category": "Advertising & Personalisation",
+  "purpose": "Identifies a signed-in Google user on non-Google sites so that the user's advertising personalisation setting can be respected.",
+  "privacyThreat": "high",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "id": {
-    displayName: 'Google Advertising Preference Cookie',
-      owner: 'Google LLC',
-      category: 'Advertising & Personalisation',
-      purpose: 'Used in Google's advertising systems. When personalised ads are disabled, Google says this cookie can remember that preference so ads are not personalised.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'likely',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Advertising Preference Cookie",
+  "owner": "Google LLC",
+  "category": "Advertising & Personalisation",
+  "purpose": "Used in Google's advertising systems. When personalised ads are disabled, Google says this cookie can remember that preference so ads are not personalised.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "likely",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "SOCS": {
-    displayName: 'Google Cookie Choice Record',
-      owner: 'Google LLC',
-      category: 'Consent & Preferences',
-      purpose: 'Stores a user's state regarding their Google cookie choices.',
-      privacyThreat: 'low',
-      breakageImpact: 'medium',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Cookie Choice Record",
+  "owner": "Google LLC",
+  "category": "Consent & Preferences",
+  "purpose": "Stores a user's state regarding their Google cookie choices.",
+  "privacyThreat": "low",
+  "breakageImpact": "medium",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "SID": {
-    displayName: 'Google Account Authentication Cookie',
-      owner: 'Google LLC',
-      category: 'Authentication & Security',
-      purpose: 'Contains a digitally signed and encrypted record associated with a Google Account ID and recent sign-in time, helping authenticate the account.',
-      privacyThreat: 'low',
-      breakageImpact: 'critical',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Account Authentication Cookie",
+  "owner": "Google LLC",
+  "category": "Authentication & Security",
+  "purpose": "Contains a digitally signed and encrypted record associated with a Google Account ID and recent sign-in time, helping authenticate the account.",
+  "privacyThreat": "low",
+  "breakageImpact": "critical",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "HSID": {
-    displayName: 'Google Account Security Cookie',
-      owner: 'Google LLC',
-      category: 'Authentication & Security',
-      purpose: 'Contains a digitally signed and encrypted record associated with a Google Account ID and recent sign-in time, helping protect account access.',
-      privacyThreat: 'low',
-      breakageImpact: 'critical',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'How Google uses cookies',
-          url: 'https://policies.google.com/technologies/cookies?hl=en-GB',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Google Account Security Cookie",
+  "owner": "Google LLC",
+  "category": "Authentication & Security",
+  "purpose": "Contains a digitally signed and encrypted record associated with a Google Account ID and recent sign-in time, helping protect account access.",
+  "privacyThreat": "low",
+  "breakageImpact": "critical",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "How Google uses cookies",
+      "url": "https://policies.google.com/technologies/cookies?hl=en-GB",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "_uetsid": {
-    displayName: 'Microsoft Advertising Session Identifier',
-      owner: 'Microsoft Corporation',
-      category: 'Advertising & Conversion Measurement',
-      purpose: 'Stores a session identifier for a unique session on the website, used by Microsoft Advertising Universal Event Tracking (UET) to measure activity and conversions.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'Microsoft Advertising UET cookie reference',
-          url: 'https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Microsoft Advertising Session Identifier",
+  "owner": "Microsoft Corporation",
+  "category": "Advertising & Conversion Measurement",
+  "purpose": "Stores a session identifier for a unique session on the website, used by Microsoft Advertising Universal Event Tracking (UET) to measure activity and conversions.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "Microsoft Advertising UET cookie reference",
+      "url": "https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "_uetvid": {
-    displayName: 'Microsoft Advertising Visitor Identifier',
-      owner: 'Microsoft Corporation',
-      category: 'Advertising & Conversion Measurement',
-      purpose: 'Stores a pseudonymous visitor identifier used by Microsoft Advertising UET to recognise a visitor across visits and support conversion measurement and audience features.',
-      privacyThreat: 'high',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'Microsoft Advertising UET cookie reference',
-          url: 'https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Microsoft Advertising Visitor Identifier",
+  "owner": "Microsoft Corporation",
+  "category": "Advertising & Conversion Measurement",
+  "purpose": "Stores a pseudonymous visitor identifier used by Microsoft Advertising UET to recognise a visitor across visits and support conversion measurement and audience features.",
+  "privacyThreat": "high",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "Microsoft Advertising UET cookie reference",
+      "url": "https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "_uetclxid": {
-    displayName: 'Microsoft Advertising Commerce Click Identifier',
-      owner: 'Microsoft Corporation',
-      category: 'Advertising & Conversion Measurement',
-      purpose: 'Stores a click identifier used to improve conversion tracking and ad measurement for eligible commerce or product-listing referrals.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'Microsoft Advertising UET cookie reference',
-          url: 'https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Microsoft Advertising Commerce Click Identifier",
+  "owner": "Microsoft Corporation",
+  "category": "Advertising & Conversion Measurement",
+  "purpose": "Stores a click identifier used to improve conversion tracking and ad measurement for eligible commerce or product-listing referrals.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "Microsoft Advertising UET cookie reference",
+      "url": "https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
   "_uetmsclkid": {
-    displayName: 'Microsoft Advertising Click Identifier',
-      owner: 'Microsoft Corporation',
-      category: 'Advertising & Conversion Measurement',
-      purpose: 'Stores the Microsoft Click ID when auto-tagging is enabled, helping associate a visit and later conversion with an advertising click.',
-      privacyThreat: 'medium',
-      breakageImpact: 'low',
-      confidence: 'verified',
-      sources: [
-      {
-        name: 'Microsoft Advertising UET cookie reference',
-          url: 'https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md',
-          type: 'official'
-      }
-    ],
-      lastReviewed: '2026-12-31'
-  },
+  "displayName": "Microsoft Advertising Click Identifier",
+  "owner": "Microsoft Corporation",
+  "category": "Advertising & Conversion Measurement",
+  "purpose": "Stores the Microsoft Click ID when auto-tagging is enabled, helping associate a visit and later conversion with an advertising click.",
+  "privacyThreat": "medium",
+  "breakageImpact": "low",
+  "confidence": "verified",
+  "sources": [
+    {
+      "name": "Microsoft Advertising UET cookie reference",
+      "url": "https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md",
+      "type": "official"
+    }
+  ],
+  "lastReviewed": "2026-12-31"
+},
 };
 
 // Pattern-based matches for cookie names that embed a property/site-specific suffix.
