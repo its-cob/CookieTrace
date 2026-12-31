@@ -104,6 +104,9 @@ export const COOKIE_DICTIONARY = {
     confidence: 'verified',
     sources: [{"name":"Google Tag Manager: Conversion linker","url":"https://support.google.com/tagmanager/answer/7549390","type":"official"}],
     lastReviewed: '2026-12-31',
+    confidence: 'verified',
+    sources: [{"name":"Google Tag Manager: Conversion linker","url":"https://support.google.com/tagmanager/answer/7549390","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   'NID': {
     displayName: 'Google Personalization Identifier',
@@ -282,7 +285,7 @@ export const COOKIE_DICTIONARY = {
     purpose: 'Short-lived identifier used by Stripe to detect fraudulent payment activity during checkout.',
     privacyThreat: 'low',
     breakageImpact: 'high',
-  },,
+  },
 
   'CLID': {
     displayName: 'Microsoft Clarity Visitor Identifier',
@@ -384,6 +387,9 @@ export const PATTERN_DICTIONARY = [
     purpose: 'Property-specific Google Analytics 4 cookie used to persist session state and engagement metrics for this site.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{"name":"Google Analytics 4 cookie usage","url":"https://support.google.com/analytics/answer/11397207?hl=en","type":"official"}],
+    lastReviewed: '2026-12-31',
   },
   {
     pattern: /^__utm[a-z]$/,
@@ -393,6 +399,9 @@ export const PATTERN_DICTIONARY = [
     purpose: 'Legacy Google Analytics cookie used to track visitor sessions, traffic sources, and campaign data.',
     privacyThreat: 'medium',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{"name":"UK Government cookie details","url":"https://changestoukcompanylaw.campaign.gov.uk/cookie-details/","type":"public-sector"}],
+    lastReviewed: '2026-12-31',
   },
   {
     pattern: /^_gcl_/,
