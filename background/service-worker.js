@@ -780,7 +780,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (!liveCookie) {
           state.identityMap.delete(identityHash);
           triggerStateSave();
-          sendResponse({ success: true, identityHash });
+          sendResponse({ success: true, identityHash, rule });
           return;
         }
 
