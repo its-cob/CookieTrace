@@ -897,6 +897,29 @@ function buildPlainLanguageZone(cookie) {
     item.append(labelEl, valueEl);
     zone.appendChild(item);
   }
+  if (explanation.sources?.length) {
+    const sourceSection = document.createElement('div');
+    sourceSection.className = 'cookie-source-references';
+    const sourceHeading = document.createElement('div');
+    sourceHeading.className = 'plain-explanation-label';
+    sourceHeading.textContent = 'Identification sources';
+    sourceSection.appendChild(sourceHeading);
+    explanation.sources.forEach(source => {
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = source.name;
+      sourceSection.appendChild(link);
+    });
+    if (explanation.lastReviewed) {
+      const reviewed = document.createElement('p');
+      reviewed.className = 'cookie-source-reviewed';
+      reviewed.textContent = `Reviewed: ${explanation.lastReviewed}`;
+      sourceSection.appendChild(reviewed);
+    }
+    zone.appendChild(sourceSection);
+  }
   return zone;
 }
 
