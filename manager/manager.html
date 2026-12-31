@@ -69,6 +69,18 @@
     <p id="limitNotice" class="notice" hidden></p>
   </main>
 
+
+  <div id="confirmation" class="overlay" hidden>
+    <section class="dialog confirmation-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmationTitle" aria-describedby="confirmationMessage">
+      <header class="dialog-head"><h2 id="confirmationTitle">Confirm action</h2></header>
+      <p id="confirmationMessage" class="confirmation-message"></p>
+      <footer class="dialog-actions">
+        <button type="button" id="cancelConfirmation" class="secondary">Cancel</button>
+        <button type="button" id="confirmAction" class="primary">Confirm</button>
+      </footer>
+    </section>
+  </div>
+
   <div id="details" class="overlay" hidden>
     <section class="dialog details-dialog" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
       <header class="dialog-head"><h2 id="detailsTitle">Cookie details</h2><button id="closeDetails" class="close" aria-label="Close">×</button></header>
