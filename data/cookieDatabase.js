@@ -116,6 +116,83 @@ export const COOKIE_DICTIONARY = {
     sources: [{"name":"How Google uses cookies","url":"https://policies.google.com/technologies/cookies?hl=en-GB","type":"official"}],
     lastReviewed: '2026-12-31',
   },
+  '_gcl_aw': {
+    displayName: 'Google Ads Click Attribution Identifier',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'Stores Google Ads click information so a later conversion can be attributed to the ad interaction.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Tag Manager: Conversion linker', url: 'https://support.google.com/tagmanager/answer/7549390', type: 'official' }, { name: 'How Google Ads tracks website conversions', url: 'https://support.google.com/google-ads/answer/7521212?hl=en-GB', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '_gcl_gs': {
+    displayName: 'Google Ads Click Attribution Identifier',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'Stores Google Ads click information for conversion measurement and attribution.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Tag Manager: Conversion linker', url: 'https://support.google.com/tagmanager/answer/7549390', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '_gads': {
+    displayName: 'Google Ad Manager Publisher Identifier',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'A publisher first-party identifier used by Google Ad Manager to support ad frequency capping. Its availability and use depend on the publisher’s Ad Manager configuration.',
+    privacyThreat: 'medium',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Ad Manager: Enable publisher first-party IDs', url: 'https://support.google.com/admanager/answer/10650804?hl=en', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '_gpi': {
+    displayName: 'Google Ad Manager Publisher Identifier',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'A publisher first-party identifier used by Google Ad Manager for ad frequency capping and, where permitted, advertising personalisation. Its availability and use depend on publisher configuration and regional restrictions.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Ad Manager: Enable publisher first-party IDs', url: 'https://support.google.com/admanager/answer/10650804?hl=en', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '__gads': {
+    displayName: 'Google Ad Manager Publisher Advertising Cookie',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'A Google Ad Manager first-party cookie associated with publisher advertising. Google states this cookie is not intended for external use by publishers or partners and is not allowed for personalisation use.',
+    privacyThreat: 'medium',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Ad Manager: Access publisher first-party IDs', url: 'https://support.google.com/admanager/answer/15304323?hl=en', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '__gpi': {
+    displayName: 'Google Ad Manager Publisher First-Party ID',
+    owner: 'Google LLC',
+    category: 'Advertising & Cross-Site Tracking',
+    purpose: 'Stores a publisher-scoped identifier and creation/refresh timestamps for Google Ad Manager. It supports publisher advertising functions and is intended for limited use by publishers and partners under Google’s rules.',
+    privacyThreat: 'high',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Ad Manager: Access publisher first-party IDs', url: 'https://support.google.com/admanager/answer/15304323?hl=en', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
+  '__gpi_opt_out': {
+    displayName: 'Google Ad Manager Personalisation Opt-Out',
+    owner: 'Google LLC',
+    category: 'Advertising Preferences',
+    purpose: 'Records that the user has disabled advertising personalisation based on the publisher first-party ID on that domain. Google documents a value of 1 for this choice.',
+    privacyThreat: 'low',
+    breakageImpact: 'low',
+    confidence: 'verified',
+    sources: [{ name: 'Google Ad Manager: Access publisher first-party IDs', url: 'https://support.google.com/admanager/answer/15304323?hl=en', type: 'official' }],
+    lastReviewed: '2026-12-31',
+  },
   '1P_JAR': {
     displayName: 'Google Ad Personalization',
     owner: 'Google LLC',
@@ -136,12 +213,15 @@ export const COOKIE_DICTIONARY = {
     lastReviewed: '2026-12-31',
   },
   'test_cookie': {
-    displayName: 'DoubleClick Cookie Support Check',
+    displayName: 'DoubleClick Third-Party Cookie Test',
     owner: 'Google LLC (DoubleClick)',
     category: 'Advertising & Cross-Site Tracking',
-    purpose: 'A short-lived cookie used to check whether your browser supports cookies at all.',
+    purpose: 'A short-lived cookie used by DoubleClick to test whether the browser accepts third-party cookies.',
     privacyThreat: 'low',
     breakageImpact: 'low',
+    confidence: 'likely',
+    sources: [{ name: '2025 Web Almanac: Cookies', url: 'https://almanac.httparchive.org/en/2025/cookies', type: 'research' }],
+    lastReviewed: '2026-12-31',
   },
   '_fbp': {
     displayName: 'Meta Pixel Browser ID',
@@ -297,8 +377,7 @@ export const COOKIE_DICTIONARY = {
     displayName: 'Microsoft Clarity Visitor Identifier',
     owner: 'Microsoft Corporation',
     category: 'Analytics & Session Recording',
-    purpose: 'Identifies the first time Clarity encountered a visitor on any site using Clarity.',
-    privacyThreat: 'high',
+    purpose: 'Identifies the first time Clarity encountered a visitor on any site using Clarity.',    privacyThreat: 'high',
     breakageImpact: 'low',
     confidence: 'verified',
     sources: [{"name":"Microsoft Clarity cookie list","url":"https://learn.microsoft.com/en-us/clarity/cookie-list","type":"official"}],
@@ -597,8 +676,7 @@ export const COOKIE_DICTIONARY = {
     {
       "name": "Microsoft Advertising UET cookie reference",
       "url": "https://github.com/MicrosoftDocs/Advertising/blob/main/advertising/msa-help/hlp_BA_CONC_UET_FAQ_2.md",
-      "type": "official"
-    }
+      "type": "official"    }
   ],
   "lastReviewed": "2026-12-31"
 },
@@ -897,8 +975,7 @@ export const PATTERN_DICTIONARY = [
     breakageImpact: 'low',
     confidence: 'verified',
     sources: [{ name: 'Matomo JavaScript tracking cookies', url: 'https://matomo.org/faq/general/faq_146/', type: 'official' }],
-    lastReviewed: '2026-12-31',
-  },
+    lastReviewed: '2026-12-31',  },
   {
     pattern: /^_pk_cvar\.[^.]+\.[^.]+$/,
     displayName: 'Matomo Custom Visit Variables',
@@ -983,7 +1060,7 @@ export const TRACKER_PATTERNS = [
 
 
 
-export const COOKIE_DATABASE_VERSION = 5;
+export const COOKIE_DATABASE_VERSION = 6;
 
 // Pattern entries are evaluated in declaration order after exact-name matches.
 export const COOKIE_DATABASE = {
