@@ -282,7 +282,7 @@ function renderBlockedRules() {
     meta.className = 'cookie-meta';
     const expiryLabel = Number.isFinite(rule.expiresAt)
       ? new Date(rule.expiresAt).toLocaleString()
-      : 'Never';
+      : 'Never expires';
     meta.textContent = `Container: ${getStoreLabel(rule.storeId)} · Expires: ${expiryLabel}`;
     info.append(name, domain, meta);
     const actions = document.createElement('div');
