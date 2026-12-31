@@ -30,3 +30,7 @@
 .blocked-rules-heading span{color:#9ba8b8;font-size:12px}
 .blocked-rules-section .bulk-toolbar{margin-bottom:12px}
 .blocked-rule{background:#1b2430}
+
+.bulk-duration{display:flex;align-items:center;gap:7px;color:#c7d1de;font-size:12px}
+.bulk-duration select{padding:7px 9px}
+@media(max-width:650px){.bulk-duration{width:100%;justify-content:space-between}.bulk-duration select{flex:1}}
