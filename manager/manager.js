@@ -419,15 +419,15 @@ async function runBulkAction(action) {
 
   const actionLabel = action === 'delete' ? 'delete' : action === 'block' ? 'block' : 'unblock';
   const warning = action === 'delete'
-    ? '\\n\\nDeleting cookies may sign you out or reset site preferences.'
+    ? '\n\nDeleting cookies may sign you out or reset site preferences.'
     : action === 'block'
-      ? '\\n\\nBlocking will create a rule and remove each existing cookie.'
-      : '\\n\\nUnblocking removes the rules. It does not recreate deleted cookies.';
+      ? '\n\nBlocking will create a rule and remove each existing cookie.'
+      : '\n\nUnblocking removes the rules. It does not recreate deleted cookies.';
   const durationMs = action === 'block' ? (Number($('bulkBlockDuration').value) || null) : null;
   const durationLabel = durationMs ? ({
     3600000: '1 hour', 21600000: '6 hours', 86400000: '24 hours', 604800000: '7 days'
   }[durationMs] || 'temporary') : 'never expires';
-  const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\\n${getContainerBreakdown(eligible)}${action === 'block' ? `\\n\\nBlocking duration: ${durationLabel}.` : ''}${warning}\\n\\nContinue?`;
+  const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\n${getContainerBreakdown(eligible)}${action === 'block' ? `\n\nBlocking duration: ${durationLabel}.` : ''}${warning}\n\nContinue?`;
   if (!confirm(prompt)) return;
 
   let succeeded = 0;
