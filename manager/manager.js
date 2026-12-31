@@ -280,7 +280,10 @@ function renderBlockedRules() {
     domain.textContent = `${rule.domain || '(unknown domain)'}${rule.path || '/'}`;
     const meta = document.createElement('div');
     meta.className = 'cookie-meta';
-    meta.textContent = `Container: ${getStoreLabel(rule.storeId)} · Saved blocking rule`;
+    const expiryLabel = Number.isFinite(rule.expiresAt)
+      ? new Date(rule.expiresAt).toLocaleString()
+      : 'Never';
+    meta.textContent = `Container: ${getStoreLabel(rule.storeId)} · Expires: ${expiryLabel}`;
     info.append(name, domain, meta);
     const actions = document.createElement('div');
     actions.className = 'cookie-actions';
@@ -420,7 +423,11 @@ async function runBulkAction(action) {
     : action === 'block'
       ? '\\n\\nBlocking will create a rule and remove each existing cookie.'
       : '\\n\\nUnblocking removes the rules. It does not recreate deleted cookies.';
-  const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\\n${getContainerBreakdown(eligible)}${warning}\\n\\nContinue?`;
+  const durationMs = action === 'block' ? (Number($('bulkBlockDuration').value) || null) : null;
+  const durationLabel = durationMs ? ({
+    3600000: '1 hour', 21600000: '6 hours', 86400000: '24 hours', 604800000: '7 days'
+  }[durationMs] || 'temporary') : 'never expires';
+  const prompt = `You are about to ${actionLabel} ${eligible.length} cookie${eligible.length === 1 ? '' : 's'} across ${new Set(eligible.map(c => c.storeId)).size} container/store(s):\\n${getContainerBreakdown(eligible)}${action === 'block' ? `\\n\\nBlocking duration: ${durationLabel}.` : ''}${warning}\\n\\nContinue?`;
   if (!confirm(prompt)) return;
 
   let succeeded = 0;
@@ -431,11 +438,13 @@ async function runBulkAction(action) {
       if (action === 'delete') {
         response = await send({ type: 'REMOVE_MANAGED_COOKIE', cookie });
       } else if (action === 'block') {
-        response = await send({ type: 'BLOCK_COOKIE', cookie });
-        if (!response.error) blockedCookieRules[cookie.identityHash] = {
+        response = await send({ type: 'BLOCK_COOKIE', cookie, durationMs });
+        if (!response.error) blockedCookieRules[cookie.identityHash] = response.rule || {
           name: cookie.name, domain: cookie.domain, path: cookie.path,
           storeId: cookie.storeId, firstPartyDomain: cookie.firstPartyDomain || '',
-          partitionKey: cookie.partitionKey || null
+          partitionKey: cookie.partitionKey || null,
+          timestamp: Date.now(),
+          expiresAt: durationMs ? Date.now() + durationMs : null
         };
       } else {
         response = await send({
