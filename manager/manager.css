@@ -44,3 +44,11 @@
 .confirmation-dialog .danger{background:#8b3541;color:#fff}
 .confirmation-dialog .danger:hover{background:#a43d4b}
 button:focus-visible{outline:2px solid #79aaff;outline-offset:2px}
+
+
+/* Locally bundled cookie identification references */
+.cookie-source-references{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #394657}
+.cookie-source-references h4{margin:0;color:#9ba8b8;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.cookie-source-references a{width:fit-content;color:#79aaff;font-size:12px;text-decoration:none}
+.cookie-source-references a:hover{text-decoration:underline}
+.cookie-source-reviewed{margin:2px 0 0;color:#8996a7;font-size:11px}
