@@ -22,6 +22,8 @@ const NOTIFICATION_BUFFER_DELAY = 800;
 const SESSION_BACKUP_KEY = 'cg_session_state_v2';
 const SAVE_ALARM_NAME = 'save_state_debounce';
 const SELF_REMOVAL_TTL = 2000;
+const TEMP_BLOCK_EXPIRY_ALARM = 'temporary_cookie_block_expiry';
+const ALLOWED_BLOCK_DURATIONS = [60 * 60 * 1000, 6 * 60 * 60 * 1000, 24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000];
 
 let notificationTimers = new Map();
 let notificationDomains = new Map();
@@ -72,7 +74,8 @@ function cacheUnblockedCookie(identityHash, storeId) {
 }
 
 function isCookieBlocked(identityHash, storeId) {
-  return blockedCookiesCache.get(storeId || '')?.has(identityHash) || false;
+  const rule = blockedCookiesCache.get(storeId || '')?.get(identityHash);
+  return !!rule && (!Number.isFinite(rule.expiresAt) || rule.expiresAt > Date.now());
 }
 
 async function loadBlockedCookiesCache() {
@@ -314,6 +317,11 @@ browser.alarms.onAlarm.addListener(async (alarm) => {
   else if (alarm.name === STORAGE_ALARM_NAME) {
     await flushStorageQueue();
   }
+  else if (alarm.name === TEMP_BLOCK_EXPIRY_ALARM) {
+    await storage.removeExpiredBlockedCookies();
+    await loadBlockedCookiesCache();
+    await scheduleBlockedCookieExpiry();
+  }
 });
 
 async function flushStorageQueue() {
@@ -329,10 +337,24 @@ async function flushStorageQueue() {
   }
 }
 
+async function scheduleBlockedCookieExpiry() {
+  await browser.alarms.clear(TEMP_BLOCK_EXPIRY_ALARM);
+  const rules = await storage.getBlockedCookies();
+  const nextExpiry = Object.values(rules)
+    .map(rule => rule.expiresAt)
+    .filter(expiresAt => Number.isFinite(expiresAt) && expiresAt > Date.now())
+    .reduce((earliest, expiresAt) => Math.min(earliest, expiresAt), Infinity);
+  if (Number.isFinite(nextExpiry)) {
+    browser.alarms.create(TEMP_BLOCK_EXPIRY_ALARM, { when: nextExpiry });
+  }
+}
+
 async function init() {
   await storage.init();
   await loadBlockedDomainsCache();
+  await storage.removeExpiredBlockedCookies();
   await loadBlockedCookiesCache();
+  await scheduleBlockedCookieExpiry();
   await purgeBlockedDomainsOnStartup();
   await purgeBlockedCookiesOnStartup();
   await restoreSessionState();
@@ -746,8 +768,14 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
 
         const ruleCookie = liveCookie || cookie;
-        await storage.blockCookie(identityHash, ruleCookie);
-        cacheBlockedCookie(identityHash, ruleCookie);
+        if (message.durationMs !== undefined && message.durationMs !== null &&
+            !ALLOWED_BLOCK_DURATIONS.includes(message.durationMs)) {
+          sendResponse({ error: 'Unsupported temporary blocking duration.' });
+          return;
+        }
+        const rule = await storage.blockCookie(identityHash, ruleCookie, message.durationMs ?? null);
+        cacheBlockedCookie(identityHash, rule);
+        await scheduleBlockedCookieExpiry();
 
         if (!liveCookie) {
           state.identityMap.delete(identityHash);
@@ -765,7 +793,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         state.identityMap.delete(identityHash);
         triggerStateSave();
-        sendResponse({ success: true, identityHash });
+        sendResponse({ success: true, identityHash, rule });
       }
       else if (message.type === 'UNBLOCK_COOKIE') {
         const identityHash = message.identityHash;
@@ -776,6 +804,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         await storage.unblockCookie(identityHash);
         cacheUnblockedCookie(identityHash, storeId);
+        await scheduleBlockedCookieExpiry();
         sendResponse({ success: true });
       }
       else if (message.type === 'BLOCK_DOMAIN') {
